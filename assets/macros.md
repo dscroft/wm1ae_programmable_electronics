@@ -25,19 +25,11 @@ Previous versions:
 ## Overview
 @comment
 
-**Estimated time to completion:** @estimated_time_in_minutes minutes
-
 **Learning Objectives**
 
 After completion of this module, learners will be able to:
 
 @learning_objectives
-
-**Version History**
-
-This version (@version): @current_version_description
-
-@version_history
 
 </div>
 
@@ -92,6 +84,39 @@ document.querySelectorAll('.lia-accordion__item').forEach((item) => {
 
 @boxheader: <b style="color: rgb(var(--color-highlight));">@0</b><br>
 
+@sectiontoc
+<script run-once>
+    let level = `@0`.trim() ? Number.parseInt(`@0`, 10) : 1;
+    let current = document.getElementById("focusedToc");
+    let elements = document.querySelectorAll('.lia-toc__link');
+    let section = [];
+    let contains = false;
+
+    for (let element of elements) 
+    {
+        // reset the list of sections
+        if (element.classList.contains('lia-toc__link--is-lvl-'+level))
+        {
+            // but if this was the section that contains the current element, we are done
+            if (contains) break;
+            section = [];
+        }
+        else if (element.classList.contains('lia-toc__link--is-lvl-'+(level+1)))
+            section.push( [ 0, element ] );
+        else if (element.classList.contains('lia-toc__link--is-lvl-'+(level+2)))
+            section.push( [ 1, element ] );
+
+        if ( element === current )
+            contains = true;
+    }
+
+    let md = "LIASCRIPT: \n";
+    for (let [lvl, element] of section)
+        md += "  ".repeat(lvl) + "- [" + element.textContent + "](" + element.getAttribute('href') + ")\n\n";
+    md
+</script>
+@end
+
 @addcppmain
 ```cpp -main.cpp
 #include <iostream>
@@ -107,6 +132,19 @@ int main() {
 ```cpp -main.cpp
 #include <iostream>
 #include <@0>
+int main() { 
+  #include "visible.h"
+}
+```
+@LIA.eval(`["visible.h", "main.cpp"]`, `g++ main.cpp`, `./a.out`)
+@hidecode("main.cpp")
+@end
+
+@addcppmain2
+```cpp -main.cpp
+#include <iostream>
+#include <@0>
+#include <@1>
 int main() { 
   #include "visible.h"
 }
