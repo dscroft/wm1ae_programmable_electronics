@@ -11,7 +11,7 @@ mode: Textbook
 
 title: Bit Twiddling
 comment:  This module introduces the concepts of bitwise operations and bit fields in embedded systems programming.
-estimated_time_in_minutes: 20
+estimated_time_in_minutes: -1
 
 @learning_objectives  
 - Understand the concept of bitwise operations and their importance in embedded systems.
@@ -169,7 +169,7 @@ We are only changing the representation of the value, not the actual value.
 <div class="warning">
 @boxheader(Warning)
 
-Binary literals ('0b000001` etc) require C++14 or later.
+Binary literals (`0b000001` etc) require C++14 or later.
 </div>
 
 
@@ -204,9 +204,9 @@ std::cout << 0b101010 << std::endl;
 Hexadecimal is particularly useful when working with bits because one hex digit corresponds to exactly four bits. 
 Grouping the binary value from the right, `0010 1010` corresponds to `0x2A`. 
 The benefit of working with hex in particular when working with C/C++ is that hexadecimal values neatly align to the underlying bytes.
-1 hexadecimal characters exactly equals 4 bits so 2 characters equal 1 byte of data.
+1 hexadecimal characters exactly equals 4 bits and 2 characters normally represent 1 byte of data.
 
-Octal has some uses as it neatly to 3 bits.
+Octal has some uses as it fits neatly into 3 bits.
 
 Denary does not align at all.
 
@@ -505,7 +505,7 @@ shown here.
 
 ```cpp
 uint8_t flags = 0b01011111;
-const uint8_t mask = 0b11110011;
+const uint8_t mask = 0b00001100;
 
 flags &= ~mask;
 std::cout << "Clear:  " << std::bitset<8>(flags) << std::endl;
@@ -654,7 +654,14 @@ I.e. `std::cout << ( 1 << 8 ) << std::endl;`
 
 ## Signed/Unsigned
 
-It is worth highlighting that while left shifting behaves the same way for both signed and unsigned integers, the same cannot be said for right shifting. The key difference is that signed integers are stored using two's-complement representation on most systems. 
+It is worth highlighting that while left shifting generally behaves the same way for both signed and unsigned integers, the same cannot be said for right shifting. The key difference is that signed integers are stored using two's-complement representation on most systems. 
+
+<div class="warning">
+@boxheader(Warning)
+
+All of this depends on the specific compiler and implementation and is not guaranteed by the C++ standard. 
+This content does however describe a very common set of behaviour and what you should expect to encounter on this module.
+</div>
 
 Two's complement
 =================
@@ -722,7 +729,7 @@ int main() {
 
 # Uno R4 LED matrix example
 
-Will come back to bitwise operations in a bit, first we are going to look at the LED matrix on your Arduino Uno R4 Wifi board.
+We will come back to bitwise operations in a bit, first we are going to look at the LED matrix on your Arduino Uno R4 Wifi board.
 
 This is a 12x8 matrix with individually addressable LEDs.
 
@@ -769,7 +776,7 @@ This approach makes the image easy to see directly in the source code.
 ```cpp Byte example
 #include "Arduino_LED_Matrix.h"
 
-uint8_t byte_frame[8][12] = 
+uint8_t byteFrame[8][12] = 
 {
   { 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0 },
   { 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0 },
@@ -790,7 +797,7 @@ void setup()
 
 void loop()
 {
-  matrix.renderBitmap(frame, 8, 12);
+  matrix.renderBitmap(byteFrame, 8, 12);
 }
 ``` 
 
@@ -944,6 +951,7 @@ uint32_t binaryFrame[3] =
 </div>
 
 
+<div style="display: none" comment="There is too much material too early on in the module for this to be a good inclusion here">
 # Bit fields
 
 Setting individual bit using bitwise operations and bit shifting does work and it does provide direct control of the smallest pieces of memory. 
@@ -960,10 +968,10 @@ Bit fields are also useful when working on memory constrained systems if you hav
 // definition of our StatusRegister
 struct StatusRegister 
 {
-    uint8_t enabled : 1;    // bit 0: enable flag
-    uint8_t ready : 1;      // bit 1: ready status
-    uint8_t error : 2;      // bit 2-3: error flag
-    uint8_t mode : 4;       // bits 4-7: operation mode
+  uint8_t enabled : 1; // 1 bit flag
+  uint8_t ready   : 1; // 1 bit flag
+  uint8_t error   : 2; // 2 bits
+  uint8_t mode    : 4; // 4 bits
 };
 
 StatusRegister status;
@@ -994,9 +1002,11 @@ For example, the `enabled` and `ready` fields are each 1 bit wide, so they can o
 The `error` field is 2 bits wide, allowing it to represent values from 0 to 3 (00, 01, 10, 11 in binary).
 The `mode` field is 4 bits wide, allowing values from 0 to 15 (a single hexadecimal digit).
 
-Once defined, we can create an instance of the `StatusRegister` struct and manipulate its fields as though it was a regular struct, but under the hood, it is still just a single byte of memory where each field corresponds to specific bits.
+Once defined, we can create an instance of the `StatusRegister` struct and manipulate its fields as though it was a regular struct.
+The bit widths control how many values each field can hold.
+Settings the values we have means that the entire struct could fit into just a single byte of memory, and this may be what happens but it is dependent on our specific compiler and implementation. C++ does not guarantee the struct size.
 
-In this example, we define a `StatusRegister` struct that represents an 8-bit hardware register. Each member of the struct corresponds to specific bits in the register, allowing us to easily access and manipulate individual bits without needing to perform manual bitwise operations.
+In this example, we define a `StatusRegister` struct that represents an 8-bit hardware register. Each member of the struct corresponds to a subset of bits in the register, allowing us to easily access and manipulate individual bits without needing to perform manual bitwise operations.
 
 The total size of the `StatusRegister` struct is 1 byte (8 bits), so the same amount of memory is used as a single `uint8_t`, but we can access the individual bits in a more intuitive way.
 
@@ -1028,6 +1038,7 @@ Care needs to be taken when using bit fields, because the C/C++ standard does no
 For example, one implementation may assign bit 0 to the least-significant bit of the underlying storage, while another may order the fields differently or insert padding between them. This can affect how the register is accessed and interpreted.
 This is especially important when working with external hardware registers over interfaces such as I2C or SPI, where the register bit order must match the device datasheet exactly. If the mapping is wrong, the software may read or write incorrect bits, leading to subtle hardware faults.
 
+</div>
 </div>
 
 # Recap
