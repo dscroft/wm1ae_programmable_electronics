@@ -141,6 +141,18 @@ std::cout << "Array size: " << sizeof(greeting) << " bytes" << std::endl;
 ```
 @addcppmain1(cstring)
 
+```ascii
+                                  Value is 'l'
+                Value is 'H'           |      Value is '\0'
+                     |                 |           |
+                  +--V--+-----+-----+--V--+-----+--V--+
+char greeting[] = |  72 | 101 | 108 | 108 | 111 |   0 |
+                  +--^--+-----+-----+-----+--^--+-----+
+                     |                       |
+                Index is 0              Index is 4
+
+```
+
 <div class="important">
 @boxheader(Important)
 
@@ -275,7 +287,7 @@ It provides a fixed-size, stack-allocated string with no dynamic memory.
 For real time systems, `etl::string` offers the safety and convenience of `std::string`, with the deterministic behaviour of C-strings.
 
 ```cpp
-#include "etl/string.h"
+#include <etl/string.h>
 
 // Fixed size of 20 characters maximum
 etl::string<20> greeting = "Hello";
