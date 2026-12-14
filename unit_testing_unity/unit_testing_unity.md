@@ -12,7 +12,7 @@ mode: Textbook
 title: Unity unit testing
 comment:  This module introduces the the concepts of unit testing in C/C++, and how to use the unity framework to create and run tests.
 long_description: This module introduces the the concepts of unit testing in C/C++, and how to use the unity framework to create and run tests.
-estimated_time_in_minutes: 60
+estimated_time_in_minutes: 120
 
 @pre_reqs
 Learners should be familiar with basic programming concepts and the C/C++ programming language, including header files and using functions. 
@@ -302,7 +302,8 @@ Negative test cases are at *least*, if not *more*, important than positive test 
 @boxheader(Question)
 **What is the main purpose of assertions in a test case?**
 
-<!-- data-max-trials="1"-->
+<!-- data-max-trials="1" 
+     data-text-resolved="Sorry, that was incorrect"-->
 [( )] To print the output of the function.
 [(X)] To compare the actual result with the expected result.
 [( )] To import the module under test.
@@ -319,7 +320,8 @@ A function accepts integers from -100 to 100 inclusive.
  
 **Which test set best checks its boundary behavior?**
 
-<!-- data-max-trials="1"-->
+<!-- data-max-trials="1"
+     data-text-resolved="Sorry, that was incorrect"-->
 [( )] 0, 1, and -1.
 [( )] -100, 0, and 100.
 [(X)] -101, -100, -99, 0, 99, 100, and 101, checking invalid inputs are rejected.
@@ -355,6 +357,8 @@ By focusing on these qualities, you’ll build test suites that are efficient, t
 
 **Which of the following best describes a *negative test case*?**
 
+<!-- data-max-trials="1"
+     data-text-resolved="Sorry, that was incorrect"-->
 [( )] A test that checks if the code works with valid inputs.
 [(X)] A test that checks if the code handles invalid or unexpected inputs properly.
 [( )] A test that measures the speed of the code.
@@ -526,6 +530,8 @@ A successful run reports the tests that passed; failed assertions identify the t
 @boxheader(Question)
 **Why do we need to re-compile our test suite every time we change our code?**
 
+<!-- data-max-trials="1"
+     data-text-resolved="Sorry, that was incorrect"-->
 [( )] To run the tests.
 [( )] To compare the actual result with the expected result.
 [(X)] To include the latest changes to the code under test in the test executable.
@@ -595,7 +601,7 @@ This file only needs to contain the testing code.
 </div>
 
 
-```cpp
+```cpp test_math_utils.cpp
 #include <Arduino.h>
 #include <unity.h>
 #include "math_utils.h"
@@ -989,6 +995,8 @@ Create a new PlatformIO project containing a function that checks if a given str
 
 **What is the first step in the TDD cycle?**
 
+<!-- data-max-trials="1"
+     data-text-resolved="Sorry, that was incorrect"-->
 [( )] Write the implementation code.
 [( )] Refactor the code.
 [(X)] Write a failing test/s.
@@ -1003,6 +1011,8 @@ Create a new PlatformIO project containing a function that checks if a given str
 
 **Which step of the TDD cycle is focused on writing the smallest amount of code necessary to make the failing test pass?**
 
+<!-- data-max-trials="1"
+     data-text-resolved="Sorry, that was incorrect"-->
 [( )] Red.  
 [(X)] Green.  
 [( )] Refactor.  
@@ -1010,6 +1020,129 @@ Create a new PlatformIO project containing a function that checks if a given str
 ***************
 The Green phase is where you write the minimal implementation required to satisfy the failing test, keeping changes small and focused.
 ***************
+</div>
+
+## Test setup and isolation
+
+Unity calls `setUp()` before each test function and `tearDown()` after it. Use these functions to prepare and clean up the state that a test needs. For example, `setUp()` can reset shared variables or configure a test double, while `tearDown()` can release resources or restore state changed by a test.
+
+The alternative would be to have this code repeated over and over again in each test case which is: 
+
+1. Verbose and time consuming to write.
+2. Bug prone, you only need one test case to do the set up or tear down different or incorrectly and you could hide or cause issues.
+
+```cpp
+static int item_count;
+
+void setUp(void)
+{
+    item_count = 0;
+}
+
+void tearDown(void)
+{
+    item_count = 0;
+}
+
+void test_count_starts_at_zero(void)
+{
+    TEST_ASSERT_EQUAL_INT(0, item_count);
+}
+
+void test_count_can_be_incremented(void)
+{
+    ++item_count;
+    TEST_ASSERT_EQUAL_INT(1, item_count);
+}
+```
+
+Because `setUp()` runs before each test, both tests start from the same known state. Without this reset, a test could pass or fail depending on which tests ran before it. This is called **test isolation**: each test should set up the conditions it needs and should not rely on any other test. 
+Isolated tests are easier to run in any order and failures are easier to reproduce.
+
+Keep setup and cleanup focused. Avoid hiding the behavior under test in a large fixture, and do not use shared state when a local variable will do. If a test changes hardware or other external state, restore it where possible; better yet, keep hardware interaction out of unit tests as described below.
+
+
+## Testing hardware-dependent code
+
+Code that directly reads pins, writes outputs, waits on hardware, or communicates over a peripheral is difficult to test repeatably on a computer. The result can depend on the board, wiring, sensor values, and timing. A useful approach is to separate the decision-making logic from the hardware access: unit-test the ordinary C++ function with controlled inputs, then use a smaller hardware test to check that the board and peripherals work together.
+
+For example, put the decision about whether a sensor reading should turn on an LED in a function that does not access Arduino hardware:
+
+```cpp light_logic.h
+#ifndef LIGHT_LOGIC_H
+#define LIGHT_LOGIC_H
+
+inline bool led_should_be_on(int sensor_value, int threshold)
+{
+    return sensor_value >= threshold;
+}
+
+#endif
+```
+
+The Arduino program handles the actual pin reads and writes, and delegates the decision to that function:
+
+```cpp main.cpp
+#include <Arduino.h>
+#include "light_logic.h"
+
+void setup()
+{
+    pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop()
+{
+    int sensor_value = analogRead(A0);
+    bool led_on = led_should_be_on(sensor_value, 500);
+    digitalWrite(LED_BUILTIN, led_on ? HIGH : LOW);
+}
+```
+
+The function can be tested without connecting a sensor or LED:
+
+```cpp test_light_logic.cpp
+#include "unity.h"
+#include "light_logic.h"
+
+void setUp(void) {}
+void tearDown(void) {}
+
+void test_led_is_off_below_threshold(void)
+{
+    TEST_ASSERT_FALSE(led_should_be_on(499, 500));
+}
+
+void test_led_is_on_at_threshold(void)
+{
+    TEST_ASSERT_TRUE(led_should_be_on(500, 500));
+}
+
+void test_led_is_on_above_threshold(void)
+{
+    TEST_ASSERT_TRUE(led_should_be_on(501, 500));
+}
+
+int main()
+{
+    UNITY_BEGIN();
+    RUN_TEST(test_led_is_off_below_threshold);
+    RUN_TEST(test_led_is_on_at_threshold);
+    RUN_TEST(test_led_is_on_above_threshold);
+    return UNITY_END();
+}
+```
+
+Run this host-based test using the Unity build process described earlier. It checks the threshold behavior, including the boundary, but does not prove that `analogRead()` reads the intended pin or that the LED is wired correctly. Those require a separate test on the target hardware. For more complex programs, hardware interfaces can also be wrapped behind functions or objects so unit tests can substitute predictable fakes; the real hardware still needs integration testing.
+
+<div class="good-task">
+@boxheader(On the hardware)
+
+Choose a small function in one of your Arduino projects that currently reads or writes hardware directly. Separate its decision-making logic from the hardware calls, then:
+
+- Write Unity tests for typical inputs and important boundary cases.
+- Run the logic tests without relying on the sensor or peripheral.
+- Identify which behaviors still need to be checked on the actual board, such as pin configuration, wiring, and peripheral communication.
 </div>
 
 # Recap
