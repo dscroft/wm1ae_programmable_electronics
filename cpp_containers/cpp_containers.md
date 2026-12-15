@@ -1,5 +1,5 @@
 <!--
-module_id: cpp_foundations
+module_id: cpp_containers
 author:   David Croft
 email:    david.croft@warwick.ac.uk
 version: 0.0.1
@@ -11,8 +11,8 @@ mode: Textbook
 
 title: C++ Containers
 comment:  This module introduces C-style arrays, `std::array`, range-based iteration, and standard and embedded-friendly container options.
-long_description: This module introduces the fundamentals of C++ programming, including variables, data types, and control structures.
-estimated_time_in_minutes: 20
+long_description: This module introduces C++ arrays and containers, including C-style arrays, std::array, range-based iteration, selected standard-library containers, and embedded-friendly ETL alternatives.
+estimated_time_in_minutes: -1
 
 
 @learning_objectives  
@@ -190,9 +190,9 @@ during the array's lifetime. Unlike a C-style array, a `std::array` can be
 copied or assigned as a whole and can be used with standard-library algorithms.
 Indexing with `[]` still requires a valid index.
 
-You may have noticed that we are using std::size_t as our variable type for `index` in our `for` loop.
+You may have noticed that we are using `std::size_t` as our variable type for `index` in our `for` loop.
 This is because this is the variable type that is returned by `.size()`. 
-Most of the time, we can just use `int` instead, but `std::size_t` is an alias an unsigned integer variable.
+Most of the time, we can just use `int` instead but there are potential issues in combining signed and unsigned integers like that.
 The exactly nature changes depending on the platform, i.e. 32 or 64 bits depending on platform. 
 This helps us avoid issues if we have very, very large arrays.
 
@@ -330,7 +330,7 @@ int main()
 ```
 @LIA.cpp()
 
-This prints `12 14 11 18`: `.emplace_back()` adds the new value at the end of the vector.
+This prints `12.2 14.4 11.1 18.8`: `.emplace_back()` adds the new value at the end of the vector.
 
 <div class="pass-task">
 @boxheader(In the browser)
@@ -495,7 +495,7 @@ int main()
 
   /* or we could use structured binding to get named variables
        rather than .first and .second */
-  for( auto [key, value] : sensor_names ) 
+  for( auto [key, value] : sensorNames ) 
   {
     std::cout << key << ": " << value << std::endl;
   }
@@ -503,6 +503,7 @@ int main()
   return 0;
 }
 ```
+@LIA.cpp()
 
 In each entry, `.first` is the key and `.second` is its associated value. This
 example prints the entry with key `1` before the entry with key `2`.
@@ -594,11 +595,8 @@ listed, and what happens when `totals[3]` is evaluated.
 `LIASCRIPT: 
 - \`ids\` contains \`2, 4\` because the repeated \`4\` is stored once. 
 - \`readings\` contains \`20, 30, 2\`. 
-- \`pending\` contains \`20\`, so that is the only value removed from it. 
+- \`pending\` contains \`20\`.
 - \`totals\` contains \`1: 3, 2: 11, 3: 2\` in key order. 
-- \`ids.size()\` is 2, so 2 is appended to \`readings\`. 
-- \`totals[2]\` adds the queue's front value, 10, to the existing value 1. 
-- \`totals[3]\` creates a new key-value entry because key 3 was not already present, and assigns it the last reading, 2.`
 </script>
 </div>
 
@@ -672,13 +670,13 @@ established and well tested code is generally a smart move.
 
 However, the use of STL containers in embedded development is problematic.
 Firstly, the way that STL containers manage memory is not designed for a highly resource constrained embedded environment.
-You simply cannot use STL containers on AVR Arduino boards for example as there is not enough flash memory.
+You simply cannot use most STL containers on AVR Arduino boards for example as there is not enough flash memory.
 Even on Renesas MCUs, whilst STL containers *can* be used, they often rely on dynamic allocation and consume scarce RAM, so their use should be considered carefully.
 
 This brings us to the [*Embedded* Template Library (ETL)](https://www.etlcpp.com/docs/).
 The ETL reimplements and imitates many aspects of the STL and keep the same benefits, but does so in a manner that is a better fit for the specific constraints of MCU platforms.
 
-For example, `etl::vector` is functionally almost exactly the same as `stl::vector`, except that it requires you specify a maximum size when declaring.
+For example, `etl::vector` is functionally almost exactly the same as `std::vector`, except that it requires you specify a maximum size when declaring.
 This means that an `etl::vector` cannot grow excessively large on the very limited memory of an MCU.
 
 ## PlatformIO
@@ -822,7 +820,7 @@ Not the first 20 timestamps as it does currently. You will want to look at the [
 </script>
 
 <script input="submit" default="Hint">
-"LIASCRIPT: Use an `etl::dequeue` instead of an `etl::vector`"
+"LIASCRIPT: Use an `etl::deque` instead of an `etl::vector`"
 </script>
 
 <script input="submit" default="Hint">
