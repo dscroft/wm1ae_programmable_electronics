@@ -17,8 +17,6 @@ estimated_time_in_minutes: 50
 @learning_objectives  
 - Understand if/else conditional statements
 - Learn switch statements for multi-way branching
-- Understand for, while, and do-while loops
-- Learn loop control (break, continue)
 - Understand nested control structures
 - Write clear, maintainable control flow code
 
@@ -63,7 +61,7 @@ is valid, though it does no work.
 
 In C/C++ blocks are generally defined as part of an conditional or loop in order to specify which lines of code are part of it. 
 But headless blocks are also sometimes useful.
-If a conditional or loop only has a single line of code within it, then you braces can be left out. 
+If a conditional or loop only has a single line of code within it, then the braces can be left out. 
 But this is not recommended, especially as a beginner, including the braces generally makes your code clearer.
 
 ---------------------------------
@@ -143,7 +141,7 @@ If you are unsure how a specific variable type converts, use an explicit compari
 ```cpp Integer as boolean example
 for( int i=-5; i<=5; ++i )
 {
-  std::cout << i << " is " << 
+  std::cout << i << " is ";
 
   // i is an int but will be converted to a boolean
   if( i )
@@ -161,7 +159,7 @@ for( int i=-5; i<=5; ++i )
 <div class="learn-more">
 @boxheader(Learn more)
 
-There are multiple occasional when programming when you will need to convert from one variable type to another.
+There are multiple occasions when programming when you will need to convert from one variable type to another.
 C++ sometimes converts a value from one type to another automatically as seen here with booleans and conditionals.
 
 But we can also make a conversion explicit by **casting** a variable. 
@@ -177,7 +175,9 @@ int cppStyleResult = static_cast<int>(measurement);
 
 Both casts convert `4.8` to `4`, truncating the fractional part rather than rounding. 
 C-style casts are still supported, but in C++ we prefer `static_cast<type>(value)`.
-It is preferred because it provides additional compiler checks to the casting.
+
+`static_cast` is preferred as it makes the conversion explicit and is more constrained than a C-style cast, so the compiler can reject conversions it does not permit. 
+It does not prevent information loss: converting 4.8 to int still produces 4.
 </div>
 
 
@@ -515,7 +515,7 @@ Add braces to the example code so that the `else` block belongs to the `powerOn`
 
 <script id="button" input="submit" default="Answer">
 document.getElementById("answer").style.display = "block";
-"Answer""
+"Answer"
 </script>
 
 <div id="answer" style="display: none">
@@ -575,7 +575,7 @@ else
 ```
 @addcppmain()
 
-As you can see in the example we have to compare `statusCode` for each block,
+As you can see in the example we have to compare `httpStatusCode` for each block,
 It would be easy to make a mistake and, for example, put `=` instead of `==` on one line.
 Because every conditional is separate, we would only detect the issue when that specific value was checked.
 
@@ -642,15 +642,16 @@ Continuing from one case into the following one is called "fallthrough".
 Accidentally falling through from one case into the next one is a common bug.
 
 But fallthrough is also a very useful ability when intended. 
-Mark deliberate fall-through with the `[[fallthrough]];` attribute.
+Mark deliberate fall-through with the `[[fallthrough]]` attribute.
 
 ```cpp
 const int value = 1;
 
 switch( value )
 {
-  case 1: [[fallthrough]];
+  case 1: 
     std::cout << "Case 1 and I want to also run case 2" << std::endl;
+    [[fallthrough]]
 
   case 2:
     std::cout << "Case 2" << std::endl;
