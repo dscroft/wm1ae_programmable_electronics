@@ -132,7 +132,7 @@ int main()
   - The STL will not always be available for your C++ program to use.
 - Here we are printing to console output `std::cout`.
 - Instead of a newline character we are ending with an end of line (`std::endl`).
-  - This includes a `\n` but may also include a carridge result character `\r`.
+  - This includes a `\n` but may also include a carriage result character `\r`.
   - `std::endl` also flushes the buffer, which can have performance implications but means that the message is shown immediately.
 - It is worth noting that C++ can use C-style code as well.
   - So you could use `printf` if you wanted.
@@ -147,7 +147,7 @@ One of the key skills that you need to be able to develop is to consider and ide
 
 # Variables
 
-In standard C/C++ there are five main variable types.
+In standard C/C++ there are five main common variable types.
 
 - `bool` - A value of `true` or `false`, typically 8 bits in size.
 - `int` - A signed integer, i.e. + or -.
@@ -203,7 +203,7 @@ The `bool` type represents a truth value and can hold either `true` or
 Comparisons produce `bool` results, so they can be assigned to a variable or
 used directly in a condition:
 
-When printed, they are typically displayed as number as a number.
+When printed, they are typically displayed as a number.
 `false` converts to `0` and `true` to `1`.
 Use `std::boolalpha` with `std::cout` to display the words instead.
 
@@ -259,7 +259,8 @@ std::cout << big_number << std::endl;
 *********************************************
 Integer types can represent only values within a limited range. In the example above, converting `1.23e20` to `int` is out of range, so the behavior is undefined.
   
-In the example code it gets capped at the maximum value that int can store, but this is not guaranteed on all systems.
+With the GCC version and target used for this example, the conversion stores a much smaller value than `1.23e20`. 
+This result is not guaranteed by C++; converting an out-of-range floating-point value to int has undefined behavior but the key point is that it is not going to store the value we specified.
 *********************************************
 </div>
 
@@ -271,17 +272,15 @@ In the example code it gets capped at the maximum value that int can store, but 
 | unsigned short     | 16 bits | 0                | 65,535           |
 | int                | 32 bits | -2,147,483,648   | 2,147,483,647    |
 | unsigned int       | 32 bits | 0                | 4,294,967,295    |
-| long               | 32 bits | -2,147,483,648   | 2,147,483,647    |
-| unsigned long      | 32 bits | 0                | 4,294,967,295    |
-| long long          | 64 bits | -9,223,372,036,854,775,808 | 9,223,372,036,854,775,807 |
-| unsigned long long | 64 bits | 0                | 18,446,744,073,709,551,615 |
+| long               | 64 bits | -9,223,372,036,854,775,808 | 9,223,372,036,854,775,807 |
+| unsigned long      | 64 bits | 0                | 18,446,744,073,709,551,615 |
 
 <div class="important">
 @boxheader(Important)
 
 The size and therefore range of variables in C/C++ can change depending on the hardware platform and compiler being used.
 
-But numbers shown in the table above and pretty standard for an 32 bit system, or x86_64 architecture which is what most PCs run.
+But numbers shown in the table above and pretty standard for an Unix/Linux based 32 bit system, or x86_64 architecture which is what most PCs run.
 </div>
 
 
@@ -316,7 +315,7 @@ The reason that C/C++ does this is to help in the creation of optimal code for a
 But it is also very annoying when your code breaks when you move it to a different MCU.
 
 For example on an AVR Arduino (an 8 bit system), `int` will be 16 bits long, capable of storing values between -32,768 and 32,767.
-But on a Renasas Arduino (a 32 bit system), `int` is 32 bits and capable of storing -2,147,483,648 to 2,147,483,64.
+But on a Renesas Arduino (a 32 bit system), `int` is 32 bits and capable of storing -2,147,483,648 to 2,147,483,64.
 
 So, for situations were the exact size matters, we also have fixed width integer types.
 
@@ -357,7 +356,7 @@ int main()
 **What is the issue with this code?**
 
     [( )] Pi value is not precise enough.
-    [( )] ????
+    [( )] The value is rounded to the nearest whole number.
     [(x)] Not possible to store pi in an int.
 *********************************************
 As integers can only store whole numbers they are unable to accurately represent floating point numbers like pi. 
@@ -466,13 +465,15 @@ Local variables declared inside a function (without `static`) are created on the
 `func1()` is called first and stores an integer in stack memory containing the value 42.
 When it ends, `func1()` returns the stack but it doesn't wipe the contents.
 Since `func2()` does not initialise its variable, it simply reads whatever bits were previously left in that stack location by `func1()`.
+
+Again this is not guaranteed by the C++ language standard but it is what occurs for this GCC version.
 *********************************************
 </div>
 
 
 ## Overflow and underflow
 
-When a variable exceeds its maximum value, it (may) wrap around to the minimum value (overflow) and when it goes below its minimum value, it wraps around to the maximum value (underflow).
+When a variable exceeds its maximum value, it (may) wrap around to the minimum value (overflow) and when it goes below its minimum value, it (may) wrap around to the maximum value (underflow).
 
 ```cpp
 int myInt = std::numeric_limits<int>::max();
@@ -721,9 +722,9 @@ int main()
   float celsius;
   std::cin >> celsius;
 
-  float farenheit = celsius + 32 * 1.8;
+  float fahrenheit = celsius + 32 * 1.8;
 
-  std::cout << farenheit << std::endl;
+  std::cout << fahrenheit << std::endl;
 
   return 0;
 }
