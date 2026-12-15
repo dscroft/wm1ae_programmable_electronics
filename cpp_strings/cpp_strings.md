@@ -77,7 +77,7 @@ Computers store characters as numeric values, which value corresponds to which c
 We are going to assume that you are using **ASCII (American Standard Code for Information Exchange)** encoding because it is the standard encoding for most programming environments, it works well for English and it provides for easy migration onto Unicode if we need that in the future. 
 
 Normal letters are in the 65-122 range.
-Numbers in the 48-57 range.
+Digit characters in the 48-57 range.
 With punctuation scattered in the available gaps.
 
 What you might also notice are these control characters in the 0-31 range.
@@ -307,7 +307,7 @@ Predictability and consistence is *much* more important than speed in these safe
 ## Choosing a String Type
 
 The best string type for your specific use case will depend on multiple factors. 
-You will also be constrained by your platform. You could not, for example, use `std::string` on an AVR Arduino.
+You will also be constrained by your platform. You could not, for example, easily use `std::string` on an AVR Arduino.
 
 | Feature | C-Style | `std::string` | Arduino `String` | `etl::string` |
 |:---|:---|:---|:---|:---|
