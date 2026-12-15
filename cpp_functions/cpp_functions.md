@@ -12,7 +12,7 @@ mode: Textbook
 title: Functions and Procedures
 comment:  This module covers how to write, call, and organize code using functions.
 long_description: Functions allow you to break code into reusable, testable pieces. This module covers function declarations, definitions, parameters, return values, function scope, and best practices for writing maintainable code.
-estimated_time_in_minutes: 60
+estimated_time_in_minutes: -1
 
 @learning_objectives  
 - Understand function declaration and definition
@@ -113,7 +113,7 @@ int add( int a, int b )
 <div class="pass-task">
 @boxheader(Question)
 
-**Which of the following is a valid function declaration?**
+**Which of the following is a valid function prototype?**
 
 [( )] `int add(int a, int b) { return a + b; }`
 [(X)] `int add(int a, int b);`
@@ -151,7 +151,7 @@ double convertToDouble( int input );
 [[ ]] A declaration is used in C, while a definition is used in C++
 [[ ]] There is no difference; the terms are interchangeable
 ***
-A function declaration (prototype) tells the compiler the function's name, parameters, and return type, but does NOT include the implementation block. A function definition includes the full implementation block (the code inside the curly braces). You need the declaration before using the function and the definition to implement it.
+A function declaration (prototype) tells the compiler the function's name, parameters, and return type, but does NOT include the implementation block. A function definition includes the full implementation block (the code inside the curly braces). You need the declaration or prototype before using the function and the definition to implement it.
 ***
 </div>
 
@@ -410,7 +410,7 @@ void swap( int &a, int &b )
 {
   const int temp = a;
   a = b;
-  b = a;
+  b = temp;
 }
 
 // although if you want to get fancy, wait until we cover templates
@@ -434,11 +434,13 @@ This means that you can write functions that take a large number of parameters b
 ```cpp
 #include <iostream>
 #include <string>
+#include <thread>
 
 //                                         delay_ms defaults to 1000
 void delay_message( const std::string msg, int delay_ms=1000 ) 
 {  
-    std::cout << "Print with delay of " << delay_ms << std::endl; 
+  std::this_thread::sleep_for(std::chrono::milliseconds(delay_ms));
+  std::cout << "Print with delay of " << delay_ms << std::endl; 
 }
 
 int main()
@@ -460,7 +462,7 @@ C does **not** support default parameters.
 
 ---------------------------------------
 
-Unfortunately in C++ you cannot skip default parameters[^1]. 
+Unfortunately in C++ you cannot skip default parameters. 
 If you have multiple parameters with default values and want to provide a value for the last one, you must also provide values for all the parameters before it. 
 This is a limitation of positional arguments.
 
@@ -491,8 +493,6 @@ int calculate(int a, int b = 10, int c) { return a + b + c; }
 "LIASCRIPT: Default parameters must come after non-default parameters. Parameter `c` cannot come after `b` with a default."
 </script>
 </div>
-
-[^1] Ask again for C++20 onwards. 
 
 
 # Return Values
@@ -525,7 +525,7 @@ Functions with return type `void` do **not** return a value.
 ```c
 void print_separator() 
 {
-  std:cout << "====================" << std::endl;
+  std::cout << "====================" << std::endl;
   // No return statement needed, but 'return;' is allowed
 }
 ```
@@ -556,6 +556,7 @@ A `std::tuple` is a container that can store multiple different types of variabl
 
 ```cpp
 #include <iostream>
+#include <string>
 #include <tuple>
 
 // Function returns three values: success (bool), name (string), age (int)
@@ -632,6 +633,7 @@ It automatically extracts tuple elements into separate variables.
 
 ```cpp
 #include <iostream>
+#include <string>
 #include <tuple>
 
 // Same function as before
@@ -666,7 +668,7 @@ int main()
 <div class="important">
 @boxheader(Important)
 
-Returning tuples is only for C++17 onwards.
+Returning tuples is only for C++11 onwards. Structured bindings are for C++17 onwards.
 </div>
 
 <div class="adv-task">
@@ -827,7 +829,7 @@ document.getElementById("answer").style.display = "block";
 ```cpp
 int processValue( int value ) 
 {
-  if( value < 0 ) return -1 // Error code
+  if( value < 0 ) return -1; // Error code
 
   // lots of processing code
   return result;
@@ -900,7 +902,7 @@ int globalVar = 10;  // Global - exists for entire program
 
 void function1() 
 {
-  std:;cout << globalVar << std::endl;  // Can access - in scope everywhere
+  std::cout << globalVar << std::endl;  // Can access - in scope everywhere
   globalVar++;
 }
 
@@ -1254,7 +1256,7 @@ int main()
 <div class="good-task">
 @boxheader(Question)
 
-**Identify a problem that is inherently recursive**
+**Identify a problem are naturally recursive?**
 
 *Choose all that apply.*
 
@@ -1351,7 +1353,7 @@ void process_data( data_t &data )
 <div class="learn-more">
 @boxheader(Learn more)
 
-Refering again to code quality and safety critical code. 
+Referring again to code quality and safety critical code. 
 Rule 4 of the [JPL Power of 10](https:R//en.wikipedia.org/wiki/The_Power_of_10:_Rules_for_Developing_Safety-Critical_Code) for example.
 
 If you are concerned about the complexity of your function then metrics such as [McCabe's cyclomatic complexity](https://en.wikipedia.org/wiki/Cyclomatic_complexity) can help. 
@@ -1397,9 +1399,9 @@ int multiply( int a, int b )
 ```c
 // Find the index of the first occurrence of value in array
 // Returns -1 if not found
-int find_index( std::vector<int> data, int size, int value ) 
+int find_index( std::vector<int> data, int value ) 
 {
-  for( int i = 0; i < size; i++ ) 
+  for( int i = 0; i < data.size(); i++ ) 
   {
     if( data[i] == value ) 
     {
