@@ -12,8 +12,7 @@ mode: Textbook
 title: C++ Iteration
 comment:  This module explains how C++ `while`, `for`, and `do-while` loops repeat code, including loop control and choosing an appropriate loop.
 long_description: This module introduces the fundamentals of C++ iteration and looping structures, demonstrating how to repeat code blocks efficiently and safely. Covers while, for, and do-while loops with practical examples and control flow techniques.
-estimated_time_in_minutes: 40
-
+estimated_time_in_minutes: -1
 
 @learning_objectives  
 - Explain how `while`, `for`, and `do-while` loops check conditions and repeat code.
@@ -65,6 +64,7 @@ items left to process. They avoid duplicated code and make the stopping rule
 explicit. Choose a loop form that makes its condition and progress easy to see.
 
 Three loop forms exist in C++:
+
 - **`while`**: Check the condition before each iteration.
 - **`for`**: Combine initialization, condition, and update in one place.
 - **`do`-`while`**: Check the condition after the body runs (at least one execution).
@@ -566,7 +566,7 @@ Not covered containers yet but we will.
 
 ```cpp
 std::array<int, 5> values { 3, 7, 2, 7, 9 };
-int count{0};
+int count {0};
 
 for( int i=0; i<values.size(); ++i ) 
 {
@@ -664,7 +664,7 @@ Write a program that:
 3. For example, 5! = 5 × 4 × 3 × 2 × 1 = 120
 
 <script input="submit" default="Hint">
-"LIASCRIPT: Try decrementing from `n` down to 0."
+"LIASCRIPT: Try decrementing from `n` down to 0 or 1."
 </script>
 
 <script id="button" input="submit" default="Answer">
