@@ -10,17 +10,15 @@ narrator: UK English Female
 mode: Textbook
 
 title: C++ build process
-comment:  This module introduces the structure of Arduino sketches, basic syntax, digital I/O, analog I/O, and common patterns.
+comment:  This module explains C++ build configuration, including compiler versions and flags, optimization, warnings, PlatformIO, dependencies, and debugging.
 long_description: This module covers the Arduino sketch structure, hardware pin control, serial communication, blocking vs non-blocking code, and fundamental patterns for embedded programming.
 estimated_time_in_minutes: 120
 
 @learning_objectives  
-- Understand Arduino sketch structure (setup and loop)
-- Learn basic digital I/O (digitalWrite, digitalRead)
-- Learn basic analog I/O (analogRead, analogWrite)
-- Understand blocking vs non-blocking code patterns
-- Learn the Arduino Serial library for debugging
-- Understand timing functions (millis, delay)
+- Configure builds for different C/C++ versions and compiler flags.
+- Explain how optimization levels and compiler warnings affect a build.
+- Configure PlatformIO environments and manage project dependencies.
+- Use debugger controls, breakpoints, and inspection tools.
 @end
 
 @style
@@ -70,13 +68,20 @@ But the behaviour of our compiler and therefore the resulting code can be signif
 ## C/C++ versions
 
 One of the most commonly adjusted options is what version of C++ (or C) you are compiling for.
-On this module we are assuming that you are using the GNU C Compiler (GCC) in either it's gcc or g++ incarnations.
+On this module we are assuming that you are using the GNU Compiler Collection (GCC) in either it's gcc or g++ incarnations.
 
 <div class="learn-more">
 @boxheader(Um actually...)
 
-The compiler is GCC. The command to use GCC to compile C code is `gcc`. `g++` is used to compile C++ code using GCC.
-Or we can use `gcc -lstdc++` to compile C++. GCC also does fortran with `gfortran` but we are not touching that.
+We are using the GNU Compiler Collection (GCC), which was originally stood for the GNU C Compiler.
+Despite the fact that GCC contained multiple compilers not just a C one.
+
+The command to use GCC to compile C code is `gcc`. 
+
+`g++` is used to compile C++ code using GCC.
+Or we can use `gcc -lstdc++` to compile C++. 
+
+GCC also does fortran with `gfortran` but we are not touching that.
 
 Just use `gcc` for C code and `g++` for C++.
 </div>
@@ -241,6 +246,9 @@ Compile the example code with an without warnings, fix the code so that the warn
 
 # PlatformIO
 
+We are using PlatformIO for the embedded development on this module.
+PlatformIO uses an existing compiler such as GCC for compiling the code but then provides extra functionality for e.g. uploading that code to the MCU, debugging, serial monitoring etc.
+
 PlatformIO projects are managed and configured from the `platformio.ini` in each project. 
 PlatformIO reads it to determine which hardware and software toolchain to use, which libraries the project needs, and how to build, upload, and monitor the firmware. 
 
@@ -277,6 +285,8 @@ The contents after the : in a `[env:NAME]` block are just a name.
 It does not affect the project configuration, so you can set it to whatever is meaningful to you.
 
 The exact `platform`, `board`, and `framework` values depend on the target platform.
+
+-----------------------------
 
 <section class="flex-container">
 <div class="flex-child">
@@ -453,20 +463,27 @@ So how do we actually use the debugger in PlatformIO and VSCode?
 This is assuming that you are debugging an Uno R4 Wifi, if it's a different board then the steps will be similar but not identical.
 
 1. Configure your project. We need to inform PlatformIO what debugger to use.
-  - At a minimum you need `build_type = debug`.
-  - We need `debug_tool = cmsis-dap` for the R4 Wifi but this will change for other boards.
-  - I also recommend `debug_init_break = tbreak setup`, which automatically stops code when you get to the `setup()` function.
+    - Add the following to your `platformio.ini` file.
+    ```
+    [env]
+    build_type = debug
+    debug_tool = cmsis-dap
+    debug_init_break = tbreak setup
+    ```
+    - At a minimum you need `build_type = debug`.
+    - We need `debug_tool = cmsis-dap` for the R4 Wifi but this will change for other boards.
+    - I also recommend `debug_init_break = tbreak setup`, which automatically stops code when you get to the `setup()` function.
 2. Make sure your Arduino is plugged in.
 3. Open your source code and add a breakpoint.
     - Left click just to the left of the line numbers for one of your lines of code. ![](media/add_breakpoint.webp)
 4. Run the debugger.
-  - You have the 'Run and Debug` button in the Activity Bar on the left.
-  - Or Ctrl+Shift+D.
-  - Or Ctrl+Shift+P, '>Debug: Start Debugging'
-  - Or F5.
+    - You have the 'Run and Debug` button in the Activity Bar on the left.
+    - Or Ctrl+Shift+D.
+    - Or Ctrl+Shift+P, '>Debug: Start Debugging'
+    - Or F5.
 5. It's going to take a second to start.
-  - You should see the control bar when it's ready ![](media/controls.webp)
-  - If it doesn't try replugging your Arduino board and running again.
+    - You should see the control bar when it's ready ![](media/controls.webp)
+    - If it doesn't try replugging your Arduino board and running again.
 
 
 <div class="learn-more">
@@ -478,13 +495,14 @@ Compiling code in debug mode does a number of things to the compiled code:
   - So that it knows which assembly instructions correspond to which lines of C++ code.
   - The human readable names of the variables, not just the memory locations.
 - Probably disables code optimisation, i.e. `-O0`.
-  - Can't step through you code line by line if the compiler has removed lines as unnessicary.
+  - Can't step through you code line by line if the compiler has removed lines as unnecessary.
 
 The end result is that debug mode code will generally be larger and run slower than release mode code.
 This can cause problems, e.g. if your code uses timers or does heavy processing.
 
 But on the other hand if you are debugging your code line by line it's because it isn't working at the moment, so frankly performance is the least of your concerns.
 </div>
+
 
 ## Controlling the debugger
 
@@ -499,6 +517,7 @@ Once the debugger is up and running, we have various options stepping through ou
   - Runs the current line and, if it calls another function, pauses at the first line of that function so you can follow its execution.
 - **Step Out**
   - Continues running until the current function returns, then pauses in the function that called it.
+
 
 ## Inspecting in the debugger
 
@@ -579,6 +598,264 @@ Take your percentage code and clamp the pwr value so that it doesn't exceed 100%
 Add breakpoints so you can easily observe your code when it approaches 100% and confirm that it doesn't go over.
 </div>
 
+
+# CMake
+
+CMake is a tool that describes how a C++ project should be built. 
+It lets you record the project structure once in a `CMakeLists.txt` file, then generate build files for the compiler and platform you are using.
+
+For a very small project, such as the example below, the equivalent manual command might be:
+
+```mermaid @mermaid
+treeView-beta
+project/                ## Your project directory
+├── include/
+│   └── add_two_squared.h    ## Function prototypes
+└─  src/
+    ├── main.cpp
+    └── add_two_squared.cpp  ## Function definitions
+```
+
+```bash Manual build command
+g++ -std=c++17 src/main.cpp src/add_two_squared.cpp -Iinclude -o main
+```
+
+This works while the project is small, but the command becomes harder to manage as more files and options are added. 
+
+- For example the [OpenCV library](https://github.com/opencv/opencv), which is commonly used in computer vision applications, consists of 2257 source files at time of writing.
+  - No-one is manually compiling that correctly.
+
+----------------------------------------
+
+CMake allows use to specify what needs to be built and how, and to then trigger the whole process.
+This means that we don't have to try to remember everything, and also:
+
+- Builds only the files that have changed.
+- Handles compiler and header/include paths consistently.
+- Makes the project easier to move to another computer or operating system.
+- Gives IDEs and build tools a standard description of targets and dependencies.
+
+
+<div class="learn-more">
+@boxheader(Learn more)
+
+CMake is actually a meta-build system. 
+Rather than building your code directly, it works with other build systems to generate the appropriate build files and commands for the tools available on your system.
+
+For example, CMake can generate Makefiles for use with make on Linux, or Visual Studio project files for use with MSBuild on Windows. 
+The generated build system then takes care of compiling and linking your code.
+
+This does, admittedly, introduce several layers of abstraction between you and the actual compiler. 
+However, it also means that CMake projects can adapt to the tools available on a particular system and, importantly, to different operating systems.
+
+A well-written CMakeLists.txt should work just as well on a Linux system using GCC and Make as it does on a Windows system using MSVC and MSBuild, without needing to change the project configuration.
+</div>
+
+
+## CMakeLists.txt
+
+A CMake project is identified by the presence of a `CMakeLists.txt` file.
+This is the project configuration file, much like a `platformio.ini` file.
+
+A CMake works based on **targets**. 
+A target is a named item that CMake builds, such as a library or an executable. 
+
+A minimal `CMakeLists.txt` for a project containing `main.cpp` and `add_two_squared.cpp` with headers in `include/`, looks like this:
+
+```mermaid @mermaid
+treeView-beta
+project/                ## Your project directory
+├── include/
+│   └── add_two_squared.h    ## Function prototypes
+├── src/
+|   ├── main.cpp
+│   └── add_two_squared.cpp  ## Function definitions
+└── CMakeLists.txt      ## Project configuration file
+```
+
+```cmake CMakeLists.txt
+cmake_minimum_required(VERSION 3.16)
+
+project(MinimalDemo LANGUAGES CXX)
+
+
+# compile the add_two_squared.cpp file
+add_library(add_two_squared src/add_two_squared.cpp)
+
+# specify that the .h files are in include/
+target_include_directories(add_two_squared PUBLIC include)
+
+# Set the C++ version we want, i.e. C++17
+target_compile_features(add_two_squared PUBLIC cxx_std_17)
+
+
+# make an executable called "main"
+add_executable(main src/main.cpp)
+
+# link the add_two_squared library to the main executable
+target_link_libraries(main PRIVATE add_two_squared)
+```
+
+Here, `add_library()` creates the `add_two_squared` library target and `add_executable()` creates the `main` executable target. 
+Commands such as `target_include_directories()` and `target_compile_features()` then set properties for those targets.
+
+- The `project()` command names the project. We are also specifying that this is a C++ project.
+- `add_library()` creates a library target from `src/add_two_squared.cpp` 
+- `target_include_directories()` tells targets that use the library where to find its header files. 
+    - `PUBLIC` also passes that include directory to targets that link to `add_two_squared`.
+- `target_compile_features()` is requesting the C++ version that we want to use, in this case C++17.
+- `add_executable()` creates the `main` executable target from `src/main.cpp`. 
+- `target_link_libraries()` links `main` with `add_two_squared`. 
+    - `main` automatically sees the PUBLIC directories from the `add_two_squared` target, i.e. `include/`.
+
+
+### -Wall etc
+
+CMake can add the same warning and optimisation levels that we covered previously. 
+We use `target_compile_options()` to set options for individual targets. 
+Or we can set the settings for all targets.
+
+**Per target**
+
+```cmake
+target_compile_options(target_name PRIVATE -Wall -Wextra -Wpedantic -O3)
+```
+
+`target_compile_options()` applies the flags only to the named target.
+
+**For all**
+
+```cmake
+add_compile_options(-Wall -Wextra -Wpedantic -O3)
+```
+
+`add_compile_options()` applies them to targets in the current directory and its subdirectories; put it before the `add_library()` and `add_executable()` commands so the targets inherit the directory options.
+
+<div class="warning">
+@boxheader(Warning)
+
+Unfortunately available compiler options depend on the compiler that you are using.
+
+GCC and Clang use `-Wall`, `-Wextra`, and `-Wpedantic`, while MSVC uses `/W4`. 
+
+For us on this module we are using GCC always so we do not need to worry about this. 
+But if you are developing for other system or a publicly available project then you many need to adapt your flags based on the installed compiler.
+
+```cmake Adaptive CMake example
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")             # MSVC options
+  target_compile_options(target_name PRIVATE /W4)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")     # GCC/Clang options
+  target_compile_options(target_name PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+```
+</div>
+
+
+## Building with cmake
+
+CMake uses a two-step process. 
+First, it **configures** the project and finds the available compiler. 
+These instructions are assuming that you are running cmake yourself.
+As we will see, it is quite possible that cmake will be integrated into your IDE. 
+In which case there will be a button for you to press instead.
+
+```bash Configure step
+cmake -S . -B build
+```
+Here, `-S .` is the source directory containing `CMakeLists.txt`, and `-B build` is the directory used for CMake's generated build files. 
+Run this command once to configure the `build/` directory. 
+CMake stores the build configuration there. 
+If you change the compiler or other options, re-run it.
+
+Then to build the project:
+
+```bash Build step
+cmake --build build
+```
+
+The result is normally an executable in the `build` directory which can then be run. E.g.:
+
+<section class="flex-container">
+<div class="flex-child">
+**Unix/Linux/Mac/FreeBSD**
+
+```bash
+./build/main
+```
+</div>
+<div class="flex-child">
+**Windows**
+
+```powershell
+.\build\main.exe
+```
+</div>
+</section>
+
+The build command can be run whenever source files change.
+The build command can be called repeatedly but on subsequent runs will identify which files have been changed and will only re-build those elements.
+
+You do not *need* to write CMake files for this module, but using it will make your general purpose C/C++ development much easier.
+
+<div class="learn-more">
+@boxheader(Learn more)
+
+For an example of real world CMake usage; ROS2 commonly uses CMake to compile C++ packages. 
+A ROS2 C++ package contains a `CMakeLists.txt` file that describes the executable or library to build and which ROS2 dependencies it needs. 
+The package is then built by the ROS2 workspace build tools, which run CMake and the C++ compiler.
+
+To learn how a ROS2 C++ publisher and subscriber are created and built, look at the official ROS2 tutorials. E.g. the [ROS2 Jazzy C++ publisher and subscriber tutorial](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Publisher-And-Subscriber.html).
+</div>
+
+
+### C C++ Toolkit
+
+On this module we use the **C C++ Toolkit** extension for general C++ development. 
+It includes GCC and additional tools, and importantly it uses CMake to configure and build projects.
+
+The Toolkit can create a ready-to-build CMake project for us. 
+The default generated `CMakeLists.txt` contains more configuration than the minimal example from the previous section but it's the same tool. 
+If you wanted you could replace the generated contents with your own.
+
+1. Open VS Code.
+2. Create a new C++ project:
+    - Open the Command Palette (`Ctrl+Shift+P`).
+    - Search for "C C++ Toolkit: Create New C++ Project".
+3. Follow the instructions to select a base folder and name the project.
+4. Open `main.cpp` and replace the generated code with your program.
+5. Build the project:
+    - Click the green **Build** button at the bottom of VSCode.
+6. Run the project:
+    - Click the green **Run** button at the bottom of VSCode.
+    - Or simply run the .exe file that was generated.
+    
+If you want to expand your project you just add the additional `add_library()` or `target_include_directories()` commands as needed.
+
+<div class="good-task">
+@boxheader(On your machine)
+
+Set up a new C++ project in VScode and compile the add_two_squared example from the previous section.
+
+<script input="submit" default="Hint">
+"LIASCRIPT:  You will need to place the .h and .cpp files in the correct folders."
+</script>
+
+<script input="submit" default="Hint">
+"LIASCRIPT: You will need to adjust the CMakeLists.txt file to compile add_two_squared.cpp as a library."
+</script>
+</div>
+
+<div class="learn-more">
+@boxheader(Learn more)
+
+These materials barely touch the capabilities of cmake. 
+In particular it's abilities when it comes to managing dependencies.
+
+CMake is particuarly effective at locating and utilising external libraries with your code. 
+Either by finding existing installations on your system, or by downloading and building the code itself.
+
+If you want to explore further then have a look at the official [CMake Getting Started guide](https://cmake.org/getting-started/).
+</div>
 
 # Recap
 
