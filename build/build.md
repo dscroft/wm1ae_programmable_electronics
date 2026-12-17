@@ -12,7 +12,7 @@ mode: Textbook
 title: C++ build process
 comment:  This module explains C++ build configuration, including compiler versions and flags, optimization, warnings, PlatformIO, dependencies, and debugging.
 long_description: This module covers the Arduino sketch structure, hardware pin control, serial communication, blocking vs non-blocking code, and fundamental patterns for embedded programming.
-estimated_time_in_minutes: 120
+estimated_time_in_minutes: -1
 
 @learning_objectives  
 - Configure builds for different C/C++ versions and compiler flags.
@@ -195,6 +195,20 @@ document.querySelectorAll('lia-editor').forEach(editor => {
 See the impact of compiler level optimisation on the runtime of the program.
 </div>
 
+<div class="good-task">
+@boxheader(Question)
+
+**Which statement about `-O0` and `-O3` is correct?**
+
+[[X]] `-O0` generally gives the least optimisation and makes debugging easier.
+[[ ]] `-O3` removes the need to understand the source code.
+[[X]] `-O3` may transform or remove code while preserving the observable behaviour.
+[[ ]] Both options always produce code with the same runtime and size.
+***
+`-O0` prioritises straightforward compilation and usually makes source-level debugging easier. `-O3` enables more aggressive optimisation, but the observable behaviour must remain consistent. Optimisation does not make algorithms or poor data structures efficient.
+***
+</div>
+
 <div class="adv-task">
 @boxheader(Learn more)
 
@@ -241,6 +255,19 @@ Compile the example code with an without warnings, fix the code so that the warn
 <script input="submit" default="Answer">
 "LIASCRIPT: They weren't all warnings. Or more accurately, we were being warned of an actual error in the code.\n\nThis is why it is a good idea to have warnings turned on. They can help catch errors early."
 </script>
+</div>
+
+<div class="pass-task">
+@boxheader(Question)
+
+**Which GCC option enables a broad set of common compiler warnings?**
+
+[( )] `-O3`
+[(X)] `-Wall`
+[( )] `-std=c++17`
+***
+`-Wall` enables a broad set of common warnings. 
+***
 </div>
 
 
@@ -317,6 +344,20 @@ monitor_speed = 9600
 
 ----------------
 
+<div class="good-task">
+@boxheader(Question)
+
+**Select all statements that correctly describe PlatformIO environments.**
+
+[[X]] An environment specifies a target platform and board.
+[[X]] Settings in a named environment override shared `[env]` defaults.
+[[ ]] Every environment must use the same framework.
+[[X]] A project can build several environments for different boards.
+***
+Each environment defines the target configuration, including values such as `platform`, `board`, and `framework`. Named environments can override shared defaults, and the project can contain more than one target environment.
+***
+</div>
+
 The ability to manage for multiple different boards is a distinct benefit for PlatformIO over the default Arduino IDE.
 When developing a real system you may well find yourself working across a combination of development and final product boards.
 Keeping everything in a single project is a substantial benefit for your workflow and version control.
@@ -382,6 +423,20 @@ Where practical, specify a version constraint so builds do not unexpectedly pick
 
 Dependency choices also have security implications. Package ecosystems have seen compromised releases and malicious look-alike packages published under names that closely resemble trusted libraries.
 Giving a precise name and version helps, but they do not guarantee that a dependency is trustworthy.
+</div>
+
+<div class="pass-task">
+@boxheader(Question)
+
+**Where should a library dependency be declared to use it in one PlatformIO environment only?**
+
+[( )] In the `[platformio]` section
+[(X)] In that environment's `[env:NAME]` section
+[( )] In the library's source file
+[( )] In a debugger breakpoint
+***
+Dependencies needed by every environment can be declared in `[env]`. Dependencies needed by only one target belong in that target's `[env:NAME]` section.
+***
 </div>
 
 
@@ -517,6 +572,20 @@ Once the debugger is up and running, we have various options stepping through ou
   - Runs the current line and, if it calls another function, pauses at the first line of that function so you can follow its execution.
 - **Step Out**
   - Continues running until the current function returns, then pauses in the function that called it.
+
+<div class="good-task">
+@boxheader(Question)
+
+**Which debugger action would you choose to run the rest of the current function and pause after it returns?**
+
+[( )] Continue
+[( )] Step Over
+[( )] Step Into
+[(X)] Step Out
+***
+Step Out continues until the current function returns and then pauses in the calling function.
+***
+</div>
 
 
 ## Inspecting in the debugger
@@ -707,6 +776,34 @@ Commands such as `target_include_directories()` and `target_compile_features()` 
 - `add_executable()` creates the `main` executable target from `src/main.cpp`. 
 - `target_link_libraries()` links `main` with `add_two_squared`. 
     - `main` automatically sees the PUBLIC directories from the `add_two_squared` target, i.e. `include/`.
+
+<div class="good-task">
+@boxheader(Question)
+
+**Which CMake command creates an executable target?**
+
+[( )] `add_library(main src/main.cpp)`
+[(X)] `add_executable(main src/main.cpp)`
+[( )] `target_compile_features(main PUBLIC cxx_std_17)`
+[( )] `cmake_minimum_required(VERSION 3.16)`
+***
+`add_executable()` defines an executable target and lists the source files used to build it.
+***
+</div>
+
+<div class="pass-task">
+@boxheader(Question)
+
+**What is the purpose of `target_link_libraries(main PRIVATE add_two_squared)`?**
+
+[( )] It creates a header file for `main`.
+[( )] It sets the C++ standard for `main`.
+[(X)] It links the `add_two_squared` target into `main`.
+[( )] It compiles `main.cpp` twice.
+***
+This command connects the `main` executable to the `add_two_squared` library target so CMake can provide the correct compilation and linking information.
+***
+</div>
 
 
 ### -Wall etc
