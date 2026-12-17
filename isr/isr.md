@@ -12,7 +12,7 @@ mode: Textbook
 title: Interrupt Service Routines
 comment:  This module introduces the the concepts of interrupt service routines, and how to implement them in Arduino.
 long_description: This module introduces the the concepts of interrupt service routines in Arduino, and how to implement them.
-estimated_time_in_minutes: 20
+estimated_time_in_minutes: -1
 
 
 @learning_objectives  
@@ -53,6 +53,92 @@ import: https://raw.githubusercontent.com/liaTemplates/AVR8js/main/README.md
 
 import: ../assets/macros.md
 -->
+
+## Blocking vs Non-Blocking Code
+
+This is **critical** for embedded systems!
+
+### Blocking Code Problem
+
+Simple blocking code misses inputs:
+
+```cpp
+void loop() {
+    // Turn on LED, wait 3 seconds
+    digitalWrite(LED, HIGH);
+    delay(3000);  // During this delay, button presses are missed!
+    
+    // Turn off LED, wait 3 seconds
+    digitalWrite(LED, LOW);
+    delay(3000);  // During this delay, button presses are missed!
+}
+```
+
+**The problem**: If a button is pressed during the delay, the program doesn't respond until the delay ends.
+
+### Non-Blocking Code Solution
+
+Use timing variables and `millis()` instead of `delay()`:
+
+```cpp
+void setup() {
+    pinMode(LED, OUTPUT);
+    pinMode(BUTTON, INPUT_PULLUP);
+}
+
+void loop() {
+    static unsigned long last_toggle = 0;
+    static const unsigned long toggle_interval = 3000;
+    
+    unsigned long now = millis();
+    
+    // Check if it's time to toggle the LED
+    if (now - last_toggle >= toggle_interval) {
+        digitalWrite(LED, !digitalRead(LED));  // Toggle
+        last_toggle = now;
+    }
+    
+    // This code runs continuously, so button presses are detected immediately
+    if (digitalRead(BUTTON) == LOW) {
+        // Button was pressed - handle it right away!
+    }
+}
+```
+
+**The benefit**: loop() keeps running continuously. Inputs are detected immediately, not after a delay.
+
+### Non-Blocking Pattern Template
+
+Use this pattern for all timing-based tasks:
+
+```cpp
+static unsigned long last_action = 0;
+static const unsigned long action_interval = 1000;  // 1 second
+
+unsigned long now = millis();
+
+if (now - last_action >= action_interval) {
+    // It's time to do the action
+    do_something();
+    
+    last_action = now;
+}
+
+// Continue with other code that runs every loop iteration
+handle_inputs();
+update_display();
+```
+
+### When to Use delay()
+
+Use `delay()` only for:
+- Very short waits (debouncing buttons: delay(20))
+- Initialization code in setup()
+- Testing and debugging
+- Simple projects where responsiveness doesn't matter
+
+**Never use `delay()` in the main loop() of a real system!**
+
 
 
 # Interrupt Service Routines
@@ -135,28 +221,7 @@ Here we have a simple demo of an ISR being used to toggle an LED on and off in r
 
 -----------------------
 
-<div id="isr-demo" style="position: relative; height: 340px;">
-  <wokwi-arduino-uno style="position: absolute; top: 130px; left: 0px; transform: rotate(0deg);"></wokwi-arduino-uno>
 
-  <svg width="600" height="520" style="position: absolute; top: 0; left: 0;" fill="none" id="wires" stroke-width="3" stroke-linejoin="round">
-    <path stroke="orange" d="M145,42L145,60L145,140"></path>
-    <path stroke="black" d="M136,42L115,42"></path>
-    <path stroke="orange" d="M236,100L236,140"></path>
-    <path stroke="black" d="M236,84L236,3L115,3L115,140"></path>
-  </svg>
-
-  <wokwi-resistor style="position: absolute; top: 80px; left: 115px; transform: rotate(90deg);" value="220"></wokwi-resistor>
-  <wokwi-pushbutton color="green" 
-                    pin="2"
-                    style="position: absolute; 
-                           top: 70px; 
-                           left: 170px;"></wokwi-pushbutton>
-  <wokwi-led color="green" 
-             pin="11" 
-             style="position: absolute; 
-                    top: 0px; 
-                    left: 120px;"></wokwi-led>
-</div>
 
 ```cpp Simple ISR example
 const uint8_t ledPin = 11, buttonPin = 2;
@@ -186,7 +251,28 @@ void loop()
 ```
 @AVR8js.sketch(isr-demo)
 
+<div id="isr-demo" style="position: relative; height: 340px;">
+  <wokwi-arduino-uno style="position: absolute; top: 130px; left: 0px; transform: rotate(0deg);"></wokwi-arduino-uno>
 
+  <svg width="600" height="520" style="position: absolute; top: 0; left: 0;" fill="none" id="wires" stroke-width="3" stroke-linejoin="round">
+    <path stroke="orange" d="M145,42L145,60L145,140"></path>
+    <path stroke="black" d="M136,42L115,42"></path>
+    <path stroke="orange" d="M236,100L236,140"></path>
+    <path stroke="black" d="M236,84L236,3L115,3L115,140"></path>
+  </svg>
+
+  <wokwi-resistor style="position: absolute; top: 80px; left: 115px; transform: rotate(90deg);" value="220"></wokwi-resistor>
+  <wokwi-pushbutton color="green" 
+                    pin="2"
+                    style="position: absolute; 
+                           top: 70px; 
+                           left: 170px;"></wokwi-pushbutton>
+  <wokwi-led color="green" 
+             pin="11" 
+             style="position: absolute; 
+                    top: 0px; 
+                    left: 120px;"></wokwi-led>
+</div>
 
 ## Good `isr()` practices
 
